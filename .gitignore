@@ -30,3 +30,6 @@ kafka_data/
 backend/HELP.md
 backend/mvnw
 backend/mvnw.cmd
+
+# graphify
+graphify-out/
