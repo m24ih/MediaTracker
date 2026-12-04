@@ -1,0 +1,126 @@
+<div class="flex min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-amber-500/20 selection:text-amber-400">
+  <app-sidebar />
+  
+  <main class="ml-60 flex-1 min-w-0 p-8 max-w-7xl">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-800/80 mb-8">
+      <div>
+        <div class="flex items-center gap-2.5 mb-1.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
+            <app-icon [name]="mediaType() === 'MOVIE' ? 'film' : 'tv'" [size]="16"></app-icon>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight text-zinc-100">
+            {{ mediaType() === 'MOVIE' ? 'Filmlerim' : 'Dizilerim' }}
+          </h1>
+          <span class="px-2 py-0.5 rounded-full bg-zinc-800/80 border border-zinc-700/50 text-[11px] font-mono text-zinc-400">
+            {{ watched().length }}
+          </span>
+        </div>
+        <p class="text-xs text-zinc-400 mt-0.5">
+          İzlediğin tüm {{ mediaType() === 'MOVIE' ? 'filmler' : 'diziler' }} ve kayıtların
+        </p>
+      </div>
+
+      <!-- Controls: Search & Sort -->
+      <div class="flex items-center gap-3">
+        <div class="relative w-48 sm:w-60">
+          <app-icon name="search" [size]="14" className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"></app-icon>
+          <input 
+            type="text" 
+            [(ngModel)]="searchQuery" 
+            placeholder="Başlığa göre ara..." 
+            class="w-full pl-8 pr-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/60 transition-all font-sans"
+          >
+        </div>
+
+        <div class="flex items-center rounded-lg border border-zinc-800 p-0.5 bg-zinc-900/80 text-xs">
+          <button 
+            (click)="sortBy.set('recent')"
+            [class.bg-zinc-800]="sortBy() === 'recent'"
+            [class.text-zinc-100]="sortBy() === 'recent'"
+            [class.text-zinc-400]="sortBy() !== 'recent'"
+            class="px-2.5 py-1 rounded-md transition-colors font-medium text-[11px] cursor-pointer"
+          >
+            En Yeni
+          </button>
+          <button 
+            (click)="sortBy.set('title')"
+            [class.bg-zinc-800]="sortBy() === 'title'"
+            [class.text-zinc-100]="sortBy() === 'title'"
+            [class.text-zinc-400]="sortBy() !== 'title'"
+            class="px-2.5 py-1 rounded-md transition-colors font-medium text-[11px] cursor-pointer"
+          >
+            A-Z
+          </button>
+        </div>
+      </div>
+    </header>
+
+    @if (isLoading()) {
+      <div class="py-24 flex items-center justify-center">
+        <div class="spinner"></div>
+      </div>
+    } @else if (filteredWatched().length === 0) {
+      <div class="p-12 text-center rounded-xl bg-[#121215] border border-zinc-800/80 max-w-md mx-auto my-12">
+        <div class="w-12 h-12 rounded-xl bg-zinc-800/50 border border-zinc-700/50 flex items-center justify-center mx-auto mb-3 text-zinc-400">
+          <app-icon [name]="mediaType() === 'MOVIE' ? 'film' : 'tv'" [size]="20"></app-icon>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-200 mb-1">
+          {{ searchQuery() ? 'Eşleşen sonuç bulunamadı' : 'Henüz izleme kaydı yok' }}
+        </h3>
+        <p class="text-xs text-zinc-400 mb-4">
+          {{ searchQuery() ? 'Farklı bir arama terimi deneyebilirsiniz.' : 'Keşfet sayfasından medya arayıp izleme geçmişinize ekleyebilirsiniz.' }}
+        </p>
+        <a routerLink="/discover" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-medium text-xs transition-colors">
+          <app-icon name="compass" [size]="13"></app-icon>
+          <span>Keşfet'e Git</span>
+        </a>
+      </div>
+    } @else {
+      <!-- Media Posters Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        @for (item of filteredWatched(); track item.id) {
+          <a 
+            [routerLink]="['/media', item.mediaSlug || item.mediaId]" 
+            class="group flex flex-col rounded-xl overflow-hidden bg-[#121215] border border-zinc-800/80 hover:border-zinc-700 transition-all duration-150 hover:-translate-y-0.5"
+          >
+            <!-- Poster (2:3 aspect ratio) -->
+            <div class="aspect-[2/3] w-full bg-zinc-900 relative overflow-hidden">
+              @if (item.mediaPosterUrl) {
+                <img 
+                  [src]="item.mediaPosterUrl" 
+                  [alt]="item.mediaTitle" 
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              } @else {
+                <div class="w-full h-full flex flex-col items-center justify-center text-zinc-600 gap-1 p-2 text-center">
+                  <app-icon [name]="mediaType() === 'MOVIE' ? 'film' : 'tv'" [size]="24"></app-icon>
+                  <span class="text-[10px]">Afiş yok</span>
+                </div>
+              }
+
+              <!-- Watched Pill badge -->
+              <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-zinc-950/80 backdrop-blur-xs border border-zinc-800/80 text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                <app-icon name="check" [size]="10" className="text-emerald-400"></app-icon>
+                <span>İzlendi</span>
+              </div>
+            </div>
+
+            <!-- Card Info -->
+            <div class="p-3 flex flex-col gap-1 flex-1 justify-between">
+              <div>
+                <h4 class="text-xs font-semibold text-zinc-100 group-hover:text-amber-400 transition-colors line-clamp-1" [title]="item.mediaTitle">
+                  {{ item.mediaTitle }}
+                </h4>
+                <div class="flex items-center gap-2 text-[11px] text-zinc-500 font-mono mt-0.5">
+                  <span>{{ item.watchedAt | date:'d MMM yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,204 @@
+<div class="min-h-screen bg-[#09090b] text-zinc-100 flex">
+  <app-sidebar></app-sidebar>
+
+  <main class="ml-60 flex-1 p-8 max-w-6xl mx-auto">
+    @if (profile(); as profile) {
+      <div class="space-y-8">
+        <!-- Profile Header -->
+        <header class="p-6 rounded-xl bg-[#121215] border border-zinc-800/80 flex items-start justify-between gap-6">
+          <div class="flex items-center gap-5">
+            <div class="relative">
+              <div class="w-20 h-20 rounded-full bg-zinc-800 border-2 border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl font-bold uppercase select-none">
+                {{ profile.username ? profile.username.substring(0, 1) : 'U' }}
+              </div>
+              @if (profile.isPrivate) {
+                <span class="absolute -bottom-1 -right-1 p-1 bg-zinc-900 border border-zinc-700 rounded-full text-zinc-400" title="Private Profile">
+                  <app-icon name="lock" [size]="12"></app-icon>
+                </span>
+              }
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-bold tracking-tight text-zinc-100">
+                  {{ profile.displayName || profile.username }}
+                </h1>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700/60">
+                  &#64;{{ profile.username }}
+                </span>
+              </div>
+
+              @if (profile.bio) {
+                <p class="text-sm text-zinc-400 max-w-xl">{{ profile.bio }}</p>
+              }
+
+              <div class="flex items-center gap-6 pt-2 text-xs text-zinc-400 font-mono">
+                <div>
+                  <span class="text-zinc-200 font-semibold text-sm tabular-nums">{{ profile.followersCount }}</span>
+                  <span class="ml-1 text-zinc-500 font-sans">Takipçi</span>
+                </div>
+                <div>
+                  <span class="text-zinc-200 font-semibold text-sm tabular-nums">{{ profile.followingCount }}</span>
+                  <span class="ml-1 text-zinc-500 font-sans">Takip Edilen</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            @if (!profile.isFollowing) {
+              <button (click)="toggleFollow()"
+                      class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-medium text-sm transition-colors shadow-sm">
+                Takip Et
+              </button>
+            } @else {
+              <button (click)="toggleFollow()"
+                      class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium text-sm transition-colors border border-zinc-700/60">
+                Takibi Bırak
+              </button>
+            }
+          </div>
+        </header>
+
+        <!-- Stats Grid (Letterboxd / Criterion High-Density) -->
+        @if (stats(); as stats) {
+          <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-[#121215] border border-zinc-800/80">
+              <div class="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1">Filmler</div>
+              <div class="text-2xl font-bold text-zinc-100 tabular-nums">{{ stats.moviesWatched }}</div>
+              <div class="text-xs text-zinc-400 font-mono mt-1">{{ formatMinutes(stats.moviesMinutes) }}</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#121215] border border-zinc-800/80">
+              <div class="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1">Diziler</div>
+              <div class="text-2xl font-bold text-zinc-100 tabular-nums">{{ stats.tvShowsWatched }}</div>
+              <div class="text-xs text-zinc-400 font-mono mt-1">{{ formatMinutes(stats.tvShowsMinutes) }}</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#121215] border border-zinc-800/80">
+              <div class="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1">Bölümler</div>
+              <div class="text-2xl font-bold text-amber-500 tabular-nums">{{ stats.episodesWatched }}</div>
+              <div class="text-xs text-zinc-500 mt-1">İzlenen toplam</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#121215] border border-zinc-800/80">
+              <div class="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1">Toplam Süre</div>
+              <div class="text-xl font-bold text-zinc-100 truncate mt-1">
+                {{ formatMinutes(stats.moviesMinutes + stats.tvShowsMinutes) }}
+              </div>
+              <div class="text-xs text-zinc-500 mt-1">Ekran karşısında</div>
+            </div>
+          </section>
+        }
+
+        <!-- Tabs Section -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-6 border-b border-zinc-800 text-sm">
+            <button (click)="activeTab.set('activity')"
+                    [class]="activeTab() === 'activity' 
+                      ? 'pb-3 font-medium text-amber-500 border-b-2 border-amber-500' 
+                      : 'pb-3 text-zinc-400 hover:text-zinc-200 transition-colors'">
+              Son Aktiviteler
+            </button>
+            <button (click)="activeTab.set('favorites')"
+                    [class]="activeTab() === 'favorites' 
+                      ? 'pb-3 font-medium text-amber-500 border-b-2 border-amber-500' 
+                      : 'pb-3 text-zinc-400 hover:text-zinc-200 transition-colors'">
+              Favoriler
+            </button>
+            <button (click)="activeTab.set('lists')"
+                    [class]="activeTab() === 'lists' 
+                      ? 'pb-3 font-medium text-amber-500 border-b-2 border-amber-500' 
+                      : 'pb-3 text-zinc-400 hover:text-zinc-200 transition-colors'">
+              Özel Listeler
+            </button>
+          </div>
+
+          <!-- Activity Tab -->
+          @if (activeTab() === 'activity') {
+            <div class="space-y-2">
+              @for (item of activity(); track item.id) {
+                <div class="p-3 rounded-lg bg-[#121215] border border-zinc-800/70 hover:border-zinc-700/80 transition-colors flex items-center gap-4">
+                  <div class="w-10 h-14 bg-zinc-800 rounded overflow-hidden shrink-0 aspect-[2/3] border border-zinc-800">
+                    @if (item.mediaPoster) {
+                      <img [src]="item.mediaPoster" alt="Poster" class="w-full h-full object-cover" />
+                    }
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 uppercase">
+                        {{ item.type }}
+                      </span>
+                      <h4 class="text-sm font-semibold text-zinc-200 truncate">{{ item.mediaTitle }}</h4>
+                    </div>
+                    <span class="text-xs text-zinc-500 font-mono">{{ item.createdAt | date:'d MMM yyyy, HH:mm' }}</span>
+                  </div>
+                </div>
+              }
+              @if (!activity().length) {
+                <div class="p-12 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+                  Henüz izleme aktivitesi kaydedilmemiş.
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Favorites Tab -->
+          @if (activeTab() === 'favorites') {
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+              @for (item of favorites(); track item.id || item.mediaId) {
+                <div class="group relative rounded-lg overflow-hidden border border-zinc-800/80 bg-[#121215] aspect-[2/3] hover:border-amber-500/50 transition-all hover:-translate-y-1">
+                  @if (item.mediaPoster) {
+                    <img [src]="item.mediaPoster" alt="Poster" class="w-full h-full object-cover" />
+                  } @else {
+                    <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600">
+                      <app-icon name="film" [size]="24"></app-icon>
+                    </div>
+                  }
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-2.5 flex flex-col justify-end">
+                    <div class="text-xs font-semibold text-white truncate">{{ item.mediaTitle }}</div>
+                  </div>
+                </div>
+              }
+              @if (!favorites().length) {
+                <div class="col-span-full p-12 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+                  Henüz favori medya eklenmemiş.
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Lists Tab -->
+          @if (activeTab() === 'lists') {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              @for (list of customLists(); track list.id) {
+                <a [routerLink]="['/', profile.username, 'lists', list.slug]"
+                   class="p-4 rounded-xl bg-[#121215] border border-zinc-800/80 hover:border-amber-500/40 transition-colors flex items-center justify-between">
+                  <div>
+                    <h4 class="text-base font-semibold text-zinc-100 hover:text-amber-400 transition-colors">{{ list.name }}</h4>
+                    <p class="text-xs text-zinc-500 font-mono mt-1">{{ list.itemCount }} öge</p>
+                  </div>
+                  @if (!list.isPublic) {
+                    <span class="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono border border-zinc-700">Gizli</span>
+                  }
+                </a>
+              }
+              @if (!customLists().length) {
+                <div class="col-span-full p-12 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+                  Henüz özel liste oluşturulmamış.
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
+
+    <!-- Loading Spinner -->
+    @if (loading()) {
+      <div class="h-96 flex items-center justify-center">
+        <div class="spinner"></div>
+      </div>
+    }
+  </main>
+</div>

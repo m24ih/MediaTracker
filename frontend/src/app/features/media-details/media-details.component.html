@@ -1,0 +1,167 @@
+<div class="min-h-screen bg-[#09090b] text-zinc-100 flex">
+  <app-sidebar></app-sidebar>
+
+  <main class="ml-60 flex-1 p-8 max-w-7xl mx-auto space-y-8">
+    @if (isLoading()) {
+      <div class="h-96 flex items-center justify-center">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <!-- Top Cinematic Hero Header -->
+      <header class="p-6 rounded-2xl bg-[#121215] border border-zinc-800/80 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <!-- 2:3 Poster -->
+        <div class="md:col-span-3 lg:col-span-3 aspect-[2/3] rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0 shadow-lg">
+          @if (media()?.posterUrl) {
+            <img [src]="media()?.posterUrl" [alt]="media()?.title" class="w-full h-full object-cover" />
+          } @else {
+            <div class="w-full h-full flex items-center justify-center text-zinc-600">
+              <app-icon name="film" [size]="40"></app-icon>
+            </div>
+          }
+        </div>
+
+        <!-- Middle Info Column -->
+        <div class="md:col-span-6 lg:col-span-6 space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-amber-400 font-semibold uppercase border border-zinc-700/60">
+                {{ media()?.type === 'TV' ? 'DİZİ' : 'FİLM' }}
+              </span>
+              <span class="text-xs font-mono text-zinc-500">
+                {{ media()?.runtime ? media()?.runtime + ' dk' : '' }}
+              </span>
+            </div>
+
+            <h1 class="text-3xl font-extrabold tracking-tight text-zinc-100">
+              {{ media()?.title }}
+            </h1>
+          </div>
+
+          <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl">
+            {{ media()?.overview || 'Açıklama bulunmuyor.' }}
+          </p>
+
+          <!-- Scores & Meta -->
+          <div class="flex items-center gap-4 pt-2">
+            <div class="px-3.5 py-2 rounded-lg bg-zinc-900/80 border border-zinc-800 flex items-center gap-2.5">
+              <app-icon name="star" [size]="16" className="text-amber-400 fill-amber-400/20"></app-icon>
+              <div>
+                <div class="text-xs text-zinc-500 uppercase font-mono">TMDb Puanı</div>
+                <div class="text-sm font-bold text-zinc-100 font-mono tabular-nums">
+                  8.4 <span class="text-xs text-zinc-500 font-normal">/ 10</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-3.5 py-2 rounded-lg bg-zinc-900/80 border border-zinc-800 flex items-center gap-2.5">
+              <app-icon name="check-circle-2" [size]="16" className="text-emerald-400"></app-icon>
+              <div>
+                <div class="text-xs text-zinc-500 uppercase font-mono">Durum</div>
+                <div class="text-sm font-semibold text-zinc-100">
+                  {{ media()?.type === 'TV' ? 'Devam Ediyor' : 'Yayında' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Quick Action / Progress Panel -->
+        <div class="md:col-span-3 lg:col-span-3 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400">İzleme İlerlemesi</div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs font-mono">
+              <span class="text-zinc-500">İzlenen:</span>
+              <span class="text-zinc-200 font-bold tabular-nums">{{ totalWatched }} / {{ totalEpisodes }} Bölüm</span>
+            </div>
+            <div class="h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-500 rounded-full transition-all" [style.width]="progressPercent + '%'"></div>
+            </div>
+            <div class="text-right text-[11px] font-mono text-amber-400">%{{ progressPercent }} tamamlandı</div>
+          </div>
+
+          <button class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs transition-colors shadow-sm flex items-center justify-center gap-2">
+            <app-icon name="check" [size]="14"></app-icon>
+            <span>Tümünü İzlendi İşaretle</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Grid Content: Seasons & Side details -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Main Seasons Grid (8 cols) -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+            <h2 class="text-base font-semibold tracking-tight text-zinc-200 flex items-center gap-2">
+              <app-icon name="tv" [size]="16" className="text-amber-500"></app-icon>
+              <span>Sezonlar & Bölümler</span>
+            </h2>
+            <span class="text-xs text-zinc-500 font-mono">{{ seasons.length }} Sezon</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            @for (season of seasons; track season.number) {
+              <a [routerLink]="['/media', media()?.slug || mediaId(), 'season', season.number]"
+                 class="group p-3.5 rounded-xl bg-[#121215] border border-zinc-800/80 hover:border-amber-500/50 transition-all flex flex-col justify-between space-y-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-12 h-16 bg-zinc-800 rounded overflow-hidden aspect-[2/3] shrink-0 border border-zinc-800">
+                    @if (season.posterUrl) {
+                      <img [src]="season.posterUrl" [alt]="season.title" class="w-full h-full object-cover" />
+                    }
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-sm font-semibold text-zinc-100 group-hover:text-amber-400 transition-colors truncate">
+                      {{ season.title || 'Sezon ' + season.number }}
+                    </h3>
+                    <p class="text-[11px] text-zinc-500 font-mono mt-0.5">{{ season.date | date:'yyyy' }}</p>
+                    <p class="text-xs text-zinc-400 font-mono mt-1 tabular-nums">{{ season.watched }} / {{ season.total }} Bölüm</p>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full" 
+                         [style.width]="(season.total > 0 ? (season.watched / season.total * 100) : 0) + '%'"></div>
+                  </div>
+                </div>
+              </a>
+            }
+          </div>
+        </div>
+
+        <!-- Right Side Metadata (4 cols) -->
+        <aside class="lg:col-span-4 p-5 rounded-xl bg-[#121215] border border-zinc-800/80 space-y-6">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3 font-mono">Format & Künye</h3>
+            <div class="space-y-2.5 text-xs font-mono">
+              <div class="flex justify-between py-1 border-b border-zinc-800/60">
+                <span class="text-zinc-500">Format:</span>
+                <span class="text-zinc-200 font-medium">{{ media()?.type }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-zinc-800/60">
+                <span class="text-zinc-500">Sezon Sayısı:</span>
+                <span class="text-zinc-200 font-medium tabular-nums">{{ seasons.length }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-zinc-800/60">
+                <span class="text-zinc-500">Kaynak:</span>
+                <span class="text-amber-400">The Movie Database</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3 font-mono">Benzer Öneriler</h3>
+            <div class="space-y-1.5">
+              @for (rec of recommendations.slice(0, 5); track rec) {
+                <div class="p-2 rounded-lg bg-zinc-900/60 border border-zinc-800/50 text-xs text-zinc-300 hover:text-amber-400 hover:border-zinc-700 transition-colors flex items-center gap-2">
+                  <app-icon name="film" [size]="12" className="text-zinc-500"></app-icon>
+                  <span class="truncate">{{ rec }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </aside>
+      </div>
+    }
+  </main>
+</div>

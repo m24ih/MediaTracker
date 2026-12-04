@@ -1,0 +1,177 @@
+<div class="min-h-screen bg-[#09090b] text-zinc-100 flex">
+  <app-sidebar></app-sidebar>
+
+  <main class="ml-60 flex-1 p-8 max-w-7xl mx-auto space-y-8">
+    <!-- Top Header & Metrics -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-800/80">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-100">Ana Sayfa</h1>
+        <p class="text-xs text-zinc-400 mt-0.5">İzleme listen ve en son aktivitelerin</p>
+      </div>
+
+      @if (stats()) {
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-1.5 rounded-lg bg-[#121215] border border-zinc-800 flex items-center gap-2">
+            <span class="text-xs text-zinc-400 font-medium">Filmler:</span>
+            <span class="text-xs font-mono font-bold text-amber-500 tabular-nums">{{ stats().movies }}</span>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-lg bg-[#121215] border border-zinc-800 flex items-center gap-2">
+            <span class="text-xs text-zinc-400 font-medium">Bölümler:</span>
+            <span class="text-xs font-mono font-bold text-emerald-400 tabular-nums">{{ stats().tvEpisodes }}</span>
+          </div>
+        </div>
+      }
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Main Content (Left 8 Cols) -->
+      <div class="lg:col-span-8 space-y-8">
+        
+        <!-- Continue Watching Section -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold tracking-tight text-zinc-200 flex items-center gap-2">
+              <app-icon name="play" [size]="15" className="text-amber-500"></app-icon>
+              <span>İzlemeye Devam Et</span>
+            </h2>
+            <a routerLink="/history" class="text-xs text-zinc-400 hover:text-amber-400 font-mono transition-colors">
+              Tümünü Gör →
+            </a>
+          </div>
+
+          @if (isLoadingHistory()) {
+            <div class="h-32 flex items-center justify-center rounded-xl bg-[#121215] border border-zinc-800/80">
+              <div class="spinner"></div>
+            </div>
+          } @else if (recentHistory().length === 0) {
+            <div class="p-8 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+              Devam eden içerik bulunmuyor.
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              @for (item of recentHistory(); track item.id) {
+                <div class="p-3 rounded-xl bg-[#121215] border border-zinc-800/80 hover:border-zinc-700 transition-colors flex gap-3.5">
+                  <div class="w-14 h-20 bg-zinc-800 rounded-md overflow-hidden shrink-0 aspect-[2/3] border border-zinc-800">
+                    @if (item.mediaPosterUrl) {
+                      <img [src]="item.mediaPosterUrl" [alt]="item.mediaTitle" class="w-full h-full object-cover" />
+                    }
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400">
+                          {{ item.mediaType === 'TV' ? 'DİZİ' : 'FİLM' }}
+                        </span>
+                        @if (item.seasonNumber && item.episodeNumber) {
+                          <span class="text-[10px] font-mono text-amber-500">
+                            S{{ item.seasonNumber }}E{{ item.episodeNumber }}
+                          </span>
+                        }
+                      </div>
+                      <h3 class="text-sm font-semibold text-zinc-100 truncate mt-1">{{ item.mediaTitle }}</h3>
+                      @if (item.episodeTitle) {
+                        <p class="text-xs text-zinc-400 truncate">{{ item.episodeTitle }}</p>
+                      }
+                    </div>
+
+                    <div class="pt-2">
+                      <div class="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" [style.width]="item.mediaType === 'TV' ? '65%' : '100%'"></div>
+                      </div>
+                      <div class="flex justify-between items-center text-[10px] text-zinc-500 font-mono mt-1">
+                        <span>{{ item.mediaType === 'TV' ? 'İlerliyor' : 'Tamamlandı' }}</span>
+                        <span>{{ item.watchedAt | date:'d MMM' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Up Next / Discover Poster Grid -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold tracking-tight text-zinc-200 flex items-center gap-2">
+              <app-icon name="compass" [size]="15" className="text-amber-500"></app-icon>
+              <span>Öne Çıkanlar & Keşfet</span>
+            </h2>
+            <a routerLink="/discover" class="text-xs text-zinc-400 hover:text-amber-400 font-mono transition-colors">
+              Keşfet'e Git →
+            </a>
+          </div>
+
+          @if (isLoadingMedia()) {
+            <div class="h-48 flex items-center justify-center rounded-xl bg-[#121215] border border-zinc-800/80">
+              <div class="spinner"></div>
+            </div>
+          } @else {
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              @for (media of allMedia().slice(0, 8); track media.id) {
+                <a [routerLink]="['/media', media.slug || media.id]"
+                   class="group block relative rounded-lg overflow-hidden border border-zinc-800/80 bg-[#121215] aspect-[2/3] hover:border-amber-500/60 transition-all hover:-translate-y-1">
+                  @if (media.posterUrl) {
+                    <img [src]="media.posterUrl" [alt]="media.title" class="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                  } @else {
+                    <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600">
+                      <app-icon name="film" [size]="24"></app-icon>
+                    </div>
+                  }
+                  <div class="absolute top-2 left-2">
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm text-zinc-300 border border-white/10 uppercase">
+                      {{ media.type }}
+                    </span>
+                  </div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+                    <h4 class="text-xs font-semibold text-white leading-tight line-clamp-2">{{ media.title }}</h4>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </section>
+
+      </div>
+
+      <!-- Right Sidebar: Friend Activity (Letterboxd Style) -->
+      <aside class="lg:col-span-4 p-5 rounded-xl bg-[#121215] border border-zinc-800/80 space-y-4">
+        <h2 class="text-sm font-semibold tracking-tight text-zinc-200 flex items-center gap-2">
+          <app-icon name="users" [size]="15" className="text-amber-500"></app-icon>
+          <span>Topluluk & Arkadaş Hareketleri</span>
+        </h2>
+
+        @if (isLoadingFriends()) {
+          <div class="py-12 flex items-center justify-center">
+            <div class="spinner"></div>
+          </div>
+        } @else if (friendActivity().length === 0) {
+          <div class="py-8 text-center text-xs text-zinc-500 border border-dashed border-zinc-800 rounded-lg">
+            Henüz arkadaş hareketi yok.<br />Yeni kullanıcıları takip et!
+          </div>
+        } @else {
+          <div class="space-y-3">
+            @for (item of friendActivity().slice(0, 7); track item.id) {
+              <div class="flex items-start gap-3 pb-3 border-b border-zinc-800/50 last:border-0 last:pb-0">
+                <div class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-xs font-bold text-amber-400 uppercase shrink-0">
+                  {{ item.username ? item.username.substring(0, 1) : 'U' }}
+                </div>
+                <div class="min-w-0 flex-1 text-xs">
+                  <div>
+                    <a [routerLink]="['/', item.username]" class="font-semibold text-zinc-200 hover:text-amber-400 transition-colors">
+                      &#64;{{ item.username }}
+                    </a>
+                    <span class="text-zinc-500"> izledi:</span>
+                  </div>
+                  <div class="font-medium text-zinc-300 truncate mt-0.5">{{ item.mediaTitle }}</div>
+                  <span class="text-[10px] text-zinc-500 font-mono">{{ item.watchedAt | date:'d MMM, HH:mm' }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </aside>
+
+    </div>
+  </main>
+</div>

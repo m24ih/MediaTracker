@@ -9,8 +9,12 @@ public record WatchHistoryDto(
     String mediaTitle,
     String mediaType,
     String mediaPosterUrl,
+    String mediaSlug,
+    java.time.Instant startedAt,
+    java.time.Instant endedAt,
     Instant watchedAt,
     Integer seasonNumber,
     Integer episodeNumber,
-    String episodeTitle
+    String episodeTitle,
+    String username
 ) {}

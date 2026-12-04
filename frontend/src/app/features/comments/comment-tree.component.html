@@ -1,0 +1,22 @@
+<div class="space-y-3">
+  @for (node of comments; track node.id) {
+    <div class="pl-3.5 border-l-2 border-zinc-800 text-xs space-y-1.5 my-2">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-zinc-200">&#64;{{ node.user?.username ?? 'Anonim' }}</span>
+        <span class="text-[11px] font-mono text-zinc-500">
+          {{ node.createdAt | date:'d MMM yyyy, HH:mm' }}
+        </span>
+      </div>
+
+      <p class="text-zinc-300 leading-relaxed text-xs">
+        {{ node.content }}
+      </p>
+
+      @if (node.children && node.children.length > 0) {
+        <div class="mt-2.5 pt-1">
+          <app-comment-tree [comments]="node.children" />
+        </div>
+      }
+    </div>
+  }
+</div>

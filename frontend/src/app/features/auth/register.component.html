@@ -1,0 +1,69 @@
+<div class="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-4">
+  <div class="w-full max-w-sm p-8 rounded-2xl bg-[#121215] border border-zinc-800/80 shadow-2xl space-y-6">
+    <!-- Brand Header -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 items-center justify-center text-amber-500 mb-1">
+        <app-icon name="film" [size]="20"></app-icon>
+      </div>
+      <h1 class="text-xl font-bold tracking-tight text-zinc-100">
+        Hesap <span class="text-amber-500">Oluştur</span>
+      </h1>
+      <p class="text-xs text-zinc-400">Filmlerinizi ve dizilerinizi takip etmeye başlayın</p>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onSubmit()" #registerForm="ngForm" class="space-y-4">
+      <div class="space-y-1.5">
+        <label for="username" class="block text-xs font-mono font-medium text-zinc-400">Kullanıcı Adı</label>
+        <input 
+          type="text" 
+          id="username" 
+          name="username" 
+          [(ngModel)]="username" 
+          required
+          placeholder="Kullanıcı adı belirleyin"
+          class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/60 transition-all font-sans"
+        >
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="password" class="block text-xs font-mono font-medium text-zinc-400">Şifre</label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          [(ngModel)]="password" 
+          required
+          minlength="6"
+          placeholder="En az 6 karakter"
+          class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/60 transition-all font-sans"
+        >
+      </div>
+
+      @if (errorMsg()) {
+        <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400">
+          {{ errorMsg() }}
+        </div>
+      }
+
+      <button 
+        type="submit" 
+        [disabled]="!registerForm.valid || isLoading()"
+        class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 disabled:hover:bg-amber-500 text-zinc-950 font-semibold text-sm transition-colors shadow-sm flex items-center justify-center gap-2 pt-2.5 cursor-pointer"
+      >
+        @if (isLoading()) {
+          <div class="spinner"></div>
+        } @else {
+          <span>Kayıt Ol</span>
+        }
+      </button>
+    </form>
+
+    <div class="text-center pt-2 border-t border-zinc-800/60">
+      <p class="text-xs text-zinc-500">
+        Zaten bir hesabınız var mı? 
+        <a routerLink="/login" class="text-amber-500 hover:text-amber-400 font-medium transition-colors ml-1">Giriş Yap</a>
+      </p>
+    </div>
+  </div>
+</div>

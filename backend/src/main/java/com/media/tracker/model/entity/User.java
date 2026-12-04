@@ -32,6 +32,21 @@ public class User implements UserDetails {
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "privacy_level", columnDefinition = "varchar(255) default 'PUBLIC' not null")
+    private com.media.tracker.model.enums.PrivacyLevel privacyLevel = com.media.tracker.model.enums.PrivacyLevel.PRIVATE;
+
+    @ManyToMany
+    @JoinTable(
+        name = "user_followers",
+        joinColumns = @JoinColumn(name = "followed_id"),
+        inverseJoinColumns = @JoinColumn(name = "follower_id")
+    )
+    private java.util.Set<User> followers = new java.util.HashSet<>();
+
+    @ManyToMany(mappedBy = "followers")
+    private java.util.Set<User> following = new java.util.HashSet<>();
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles.stream()
@@ -52,6 +67,15 @@ public class User implements UserDetails {
     
     public Set<Role> getRoles() { return roles; }
     public void setRoles(Set<Role> roles) { this.roles = roles; }
+
+    public com.media.tracker.model.enums.PrivacyLevel getPrivacyLevel() { return privacyLevel; }
+    public void setPrivacyLevel(com.media.tracker.model.enums.PrivacyLevel privacyLevel) { this.privacyLevel = privacyLevel; }
+
+    public java.util.Set<User> getFollowers() { return followers; }
+    public void setFollowers(java.util.Set<User> followers) { this.followers = followers; }
+
+    public java.util.Set<User> getFollowing() { return following; }
+    public void setFollowing(java.util.Set<User> following) { this.following = following; }
 
     @Override public boolean isAccountNonExpired() { return true; }
     @Override public boolean isAccountNonLocked() { return true; }

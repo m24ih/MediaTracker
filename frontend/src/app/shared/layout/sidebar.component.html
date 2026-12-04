@@ -1,0 +1,74 @@
+<aside class="fixed top-0 left-0 bottom-0 w-60 bg-[#0c0c0e] border-r border-zinc-800/80 flex flex-col justify-between z-40 select-none">
+  <!-- Brand / Header -->
+  <div>
+    <div class="h-16 px-5 flex items-center gap-2.5 border-b border-zinc-800/60">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
+        <app-icon name="film" [size]="17"></app-icon>
+      </div>
+      <div class="text-base font-semibold tracking-tight text-zinc-100">
+        Media<span class="text-amber-500 font-medium">Tracker</span>
+      </div>
+    </div>
+    
+    <!-- Nav Links -->
+    <nav class="p-3 space-y-1">
+      <a routerLink="/dashboard" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500" [routerLinkActiveOptions]="{exact: true}"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="layout-dashboard" [size]="17"></app-icon>
+        <span>Dashboard</span>
+      </a>
+
+      <a routerLink="/discover" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="compass" [size]="17"></app-icon>
+        <span>Discover</span>
+      </a>
+
+      <a routerLink="/movies" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="film" [size]="17"></app-icon>
+        <span>Movies</span>
+      </a>
+
+      <a routerLink="/tv-shows" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="tv" [size]="17"></app-icon>
+        <span>TV Shows</span>
+      </a>
+
+      <a routerLink="/history" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="history" [size]="17"></app-icon>
+        <span>History</span>
+      </a>
+
+      <a routerLink="/statistics" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="bar-chart-2" [size]="17"></app-icon>
+        <span>Statistics</span>
+      </a>
+
+      <a routerLink="/settings" routerLinkActive="bg-zinc-800/70 text-zinc-100 font-medium border-l-2 border-amber-500"
+         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 transition-colors">
+        <app-icon name="settings" [size]="17"></app-icon>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- User / Footer -->
+  <div class="p-3 border-t border-zinc-800/60">
+    <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-900/60 border border-zinc-800/40">
+      <a [routerLink]="['/', username]" class="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity">
+        <div class="w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-xs font-semibold uppercase">
+          {{ username ? username.substring(0, 1) : 'U' }}
+        </div>
+        <span class="text-xs font-medium text-zinc-300 truncate">{{ username }}</span>
+      </a>
+      <button (click)="logout()" title="Logout"
+              class="p-1.5 rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+        <app-icon name="log-out" [size]="15"></app-icon>
+      </button>
+    </div>
+  </div>
+</aside>

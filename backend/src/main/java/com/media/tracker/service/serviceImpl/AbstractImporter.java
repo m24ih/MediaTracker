@@ -185,14 +185,12 @@ public abstract class AbstractImporter {
             if (existing.isPresent()) {
                 cache.mediaMap.put(mediaKey, existing.get());
             } else {
-                Media media = new Media();
-                media.setExternalId(tmdbExternalId);
-                media.setTitle(result.title != null ? result.title : result.name);
-                media.setType(type);
-                if (result.poster_path != null) {
-                    media.setPosterUrl("https://image.tmdb.org/t/p/w500" + result.poster_path);
+                Media fetched = fetchMediaDetailsFromTmdb(tmdbExternalId, type, result.title != null ? result.title : result.name);
+                if (fetched != null) {
+                    cache.mediaMap.put(mediaKey, fetched);
+                } else {
+                    return false;
                 }
-                cache.mediaMap.put(mediaKey, mediaRepository.save(media));
             }
         }
         
@@ -260,6 +258,13 @@ public abstract class AbstractImporter {
                 if (result.poster_path != null) {
                     media.setPosterUrl("https://image.tmdb.org/t/p/w500" + result.poster_path);
                 }
+                
+                if (result.runtime != null) {
+                    media.setRuntime(result.runtime);
+                } else if (result.episode_run_time != null && !result.episode_run_time.isEmpty()) {
+                    media.setRuntime(result.episode_run_time.get(0));
+                }
+
                 return mediaRepository.save(media);
             }
         } catch (Exception e) {

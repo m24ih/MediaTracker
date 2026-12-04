@@ -7,5 +7,10 @@ public record MediaDto(
     String title,
     String externalId,
     String type,
-    String posterUrl
+    String posterUrl,
+    Integer runtime,
+    String slug,
+    String overview,
+    java.util.List<MediaSeasonDto> seasons,
+    WatchHistoryDto userHistory
 ) {}

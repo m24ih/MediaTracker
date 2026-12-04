@@ -1,0 +1,97 @@
+<div class="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-amber-500/20 selection:text-amber-400 px-6 py-8 md:px-12">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Breadcrumb / Back Navigation -->
+    <nav>
+      <a 
+        [routerLink]="['/', username()]" 
+        class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-amber-400 transition-colors"
+      >
+        <app-icon name="arrow-left" [size]="14"></app-icon>
+        <span>&#64;{{ username() }} Profiline Dön</span>
+      </a>
+    </nav>
+
+    @if (listDetails(); as list) {
+      <!-- List Header Banner -->
+      <header class="p-6 md:p-8 rounded-2xl bg-[#121215] border border-zinc-800/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border"
+                    [class.bg-emerald-500/10]="list.isPublic"
+                    [class.border-emerald-500/30]="list.isPublic"
+                    [class.text-emerald-400]="list.isPublic"
+                    [class.bg-zinc-800]="!list.isPublic"
+                    [class.border-zinc-700]="!list.isPublic"
+                    [class.text-zinc-400]="!list.isPublic">
+                {{ list.isPublic ? 'Herkese Açık' : 'Gizli Liste' }}
+              </span>
+              <span class="text-xs font-mono text-zinc-500">
+                {{ list.itemCount }} içerik
+              </span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-zinc-100">
+              {{ list.name }}
+            </h1>
+          </div>
+        </div>
+
+        @if (list.description) {
+          <p class="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+            {{ list.description }}
+          </p>
+        }
+      </header>
+
+      <!-- Items Section -->
+      <section>
+        @if (listItems().length > 0) {
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            @for (item of listItems(); track item.id) {
+              <div class="group flex flex-col rounded-xl overflow-hidden bg-[#121215] border border-zinc-800/80 hover:border-zinc-700 transition-all duration-150 hover:-translate-y-0.5">
+                <div class="aspect-[2/3] w-full bg-zinc-900 relative overflow-hidden">
+                  @if (item.mediaPoster) {
+                    <img 
+                      [src]="item.mediaPoster" 
+                      [alt]="item.mediaTitle" 
+                      loading="lazy"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  } @else {
+                    <div class="w-full h-full flex flex-col items-center justify-center text-zinc-600 gap-1 p-2 text-center">
+                      <app-icon name="film" [size]="24"></app-icon>
+                      <span class="text-[10px]">Afiş yok</span>
+                    </div>
+                  }
+
+                  <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-zinc-950/80 backdrop-blur-xs border border-zinc-800/80 text-[10px] font-mono text-zinc-300 uppercase">
+                    {{ item.mediaType }}
+                  </div>
+                </div>
+
+                <div class="p-3 flex flex-col gap-1 flex-1 justify-between">
+                  <h4 class="text-xs font-semibold text-zinc-100 group-hover:text-amber-400 transition-colors line-clamp-1" [title]="item.mediaTitle">
+                    {{ item.mediaTitle }}
+                  </h4>
+                  <div class="text-[11px] font-mono text-zinc-500">
+                    {{ item.addedAt | date:'d MMM yyyy' }}
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="p-12 text-center rounded-xl bg-[#121215] border border-zinc-800/80 text-xs text-zinc-400 font-mono">
+            Bu listede henüz içerik bulunmuyor.
+          </div>
+        }
+      </section>
+    }
+
+    @if (loading()) {
+      <div class="py-24 flex items-center justify-center">
+        <div class="spinner"></div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,121 @@
+<div class="min-h-screen bg-[#09090b] text-zinc-100 flex">
+  <app-sidebar></app-sidebar>
+
+  <main class="ml-60 flex-1 p-8 max-w-7xl mx-auto space-y-8">
+    <!-- Header with Search -->
+    <header class="space-y-4 pb-6 border-b border-zinc-800/80">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-zinc-100">Keşfet</h1>
+          <p class="text-xs text-zinc-400 mt-0.5">Filmler, diziler ve kullanıcılar arasında arama yap</p>
+        </div>
+
+        <!-- Segmented Tab Control -->
+        <div class="p-1 rounded-lg bg-[#121215] border border-zinc-800 flex items-center gap-1 self-start">
+          <button (click)="setSearchType('media')"
+                  [class]="searchType === 'media'
+                    ? 'px-3.5 py-1.5 rounded-md text-xs font-semibold bg-zinc-800 text-amber-400 shadow-sm'
+                    : 'px-3.5 py-1.5 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors'">
+            İçerikler (Film & Dizi)
+          </button>
+          <button (click)="setSearchType('users')"
+                  [class]="searchType === 'users'
+                    ? 'px-3.5 py-1.5 rounded-md text-xs font-semibold bg-zinc-800 text-amber-400 shadow-sm'
+                    : 'px-3.5 py-1.5 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors'">
+            Kullanıcılar
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative max-w-2xl">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+          <app-icon name="search" [size]="16"></app-icon>
+        </div>
+        <input 
+          type="text" 
+          [(ngModel)]="searchQuery" 
+          (keyup)="onSearch()"
+          [placeholder]="searchType === 'media' ? 'Film veya dizi adı yazın...' : 'Kullanıcı adı ile arayın...'"
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#121215] border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/60 transition-all font-sans"
+        >
+      </div>
+    </header>
+
+    <!-- Results Section -->
+    <section>
+      @if (isLoading()) {
+        <div class="h-64 flex items-center justify-center">
+          <div class="spinner"></div>
+        </div>
+      } @else if (searchType === 'media' && mediaResults().length === 0) {
+        <div class="p-16 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-xl space-y-2">
+          <app-icon name="film" [size]="28" className="mx-auto text-zinc-600 mb-2"></app-icon>
+          <p>Aramanızla eşleşen içerik bulunamadı.</p>
+        </div>
+      } @else if (searchType === 'users' && userResults().length === 0) {
+        <div class="p-16 text-center text-sm text-zinc-500 border border-dashed border-zinc-800 rounded-xl space-y-2">
+          <app-icon name="users" [size]="28" className="mx-auto text-zinc-600 mb-2"></app-icon>
+          <p>{{ searchQuery ? 'Kullanıcı bulunamadı.' : 'Aramak için bir kullanıcı adı girin.' }}</p>
+        </div>
+      } @else {
+        <!-- Media Results Grid -->
+        @if (searchType === 'media') {
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            @for (media of mediaResults(); track media.id) {
+              <div class="group relative rounded-lg overflow-hidden border border-zinc-800/80 bg-[#121215] aspect-[2/3] hover:border-amber-500/60 transition-all hover:-translate-y-1 flex flex-col justify-between">
+                <a [routerLink]="['/media', media.slug || media.id]" class="absolute inset-0 z-10"></a>
+                
+                @if (media.posterUrl) {
+                  <img [src]="media.posterUrl" [alt]="media.title" class="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                } @else {
+                  <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600">
+                    <app-icon name="film" [size]="24"></app-icon>
+                  </div>
+                }
+
+                <div class="absolute top-2 left-2 z-20">
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-sm text-zinc-300 border border-white/10 uppercase">
+                    {{ media.type }}
+                  </span>
+                </div>
+
+                <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end z-20 pointer-events-none">
+                  <h3 class="text-xs font-semibold text-white leading-tight line-clamp-2 mb-2">{{ media.title }}</h3>
+                  <button (click)="addToWatchlist(media.id)"
+                          class="pointer-events-auto w-full py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-[11px] transition-colors shadow-sm">
+                    + Listeye Ekle
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- User Results Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            @for (user of userResults(); track user.username) {
+              <a [routerLink]="['/', user.username]"
+                 class="p-4 rounded-xl bg-[#121215] border border-zinc-800/80 hover:border-amber-500/50 transition-colors flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-sm font-bold text-amber-400 uppercase shrink-0">
+                    {{ user.username ? user.username.substring(0, 1) : 'U' }}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-semibold text-zinc-100 truncate hover:text-amber-400 transition-colors">
+                      {{ user.displayName || user.username }}
+                    </h3>
+                    <p class="text-xs text-zinc-500 font-mono">&#64;{{ user.username }}</p>
+                  </div>
+                </div>
+
+                <div class="text-xs text-zinc-500 font-mono text-right shrink-0">
+                  <span class="text-zinc-200 font-semibold tabular-nums">{{ user.followersCount }}</span> takipçi
+                </div>
+              </a>
+            }
+          </div>
+        }
+      }
+    </section>
+  </main>
+</div>

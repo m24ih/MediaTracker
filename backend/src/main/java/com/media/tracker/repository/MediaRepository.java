@@ -12,4 +12,5 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
     Optional<Media> findByExternalIdAndType(String externalId, String type);
     List<Media> findByTypeIgnoreCase(String type);
     List<Media> findByTitleContainingIgnoreCase(String title);
+    Optional<Media> findBySlug(String slug);
 }

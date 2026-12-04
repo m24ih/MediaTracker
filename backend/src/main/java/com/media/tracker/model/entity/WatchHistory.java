@@ -60,5 +60,12 @@ public class WatchHistory {
 
     public String getEpisodeTitle() { return episodeTitle; }
     public void setEpisodeTitle(String episodeTitle) { this.episodeTitle = episodeTitle; }
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "episode_id")
+    private MediaEpisode episode;
+
+    public MediaEpisode getEpisode() { return episode; }
+    public void setEpisode(MediaEpisode episode) { this.episode = episode; }
 }
 
